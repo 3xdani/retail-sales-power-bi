@@ -4,6 +4,8 @@ A three-page Power BI report on two years of orders from a UK online gift shop: 
 5,851 identified customers and 4,717 products. It answers the questions a sales or category manager asks first: are we
 growing, who buys from us, do they come back, and what is returned.
 
+![Sales overview page](images/overview.png)
+
 ## What the report shows
 
 Figures for 2011 cover 1 January to 9 December and are compared with the same days of 2010.
@@ -20,9 +22,15 @@ Figures for 2011 cover 1 January to 9 December and are compared with the same da
 
 ## Pages
 
-1. **Overview** - key figures, revenue by month against last year, categories, countries outside the UK.
-2. **Customers** - new and returning customers, segments from recency and frequency scores, quarterly cohort retention.
-3. **Products and returns** - top products, return rate by category, orders by weekday and hour.
+**Overview** (above) - key figures, revenue by month against last year, categories, countries outside the UK.
+
+**Customers** - new and returning customers, segments from recency and frequency scores, quarterly cohort retention.
+
+![Customers page](images/customers.png)
+
+**Products and returns** - top products, return rate by category, orders by weekday and hour.
+
+![Products and returns page](images/products-and-returns.png)
 
 ## Data model
 
@@ -91,6 +99,7 @@ and compared on GitHub.
 | `Retail Sales.Report/` | Pages, visuals and theme |
 | `data/` | The star schema as CSV files |
 | `sql/` | Data preparation in DuckDB SQL |
+| `images/` | Report pages shown above |
 
 ## Source and licence
 
