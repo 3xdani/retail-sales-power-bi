@@ -1,0 +1,15 @@
+relationship a51e656b-0d65-585b-9981-6085e09e8736
+	fromColumn: Sales.'Order Date'
+	toColumn: Date.Date
+
+relationship 2b3ea94f-c73e-5a63-a566-7ecd6ab5500f
+	fromColumn: Sales.'Product Code'
+	toColumn: Product.'Product Code'
+
+relationship ebce8f0e-390f-5db2-ac06-ec936e76db08
+	fromColumn: Sales.'Customer ID'
+	toColumn: Customer.'Customer ID'
+
+relationship 1afe2951-7f99-5f0d-a1c6-5488a31d7f88
+	fromColumn: Sales.Country
+	toColumn: Country.Country

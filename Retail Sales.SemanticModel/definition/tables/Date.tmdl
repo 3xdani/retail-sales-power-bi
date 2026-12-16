@@ -1,0 +1,126 @@
+/// Calendar, marked as the date table.
+table Date
+	lineageTag: 9b4bb0eb-ccc5-5825-a1ca-36279fecbf22
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: e0aa853c-8bd9-5d8e-8fc2-e4402609272e
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 34424583-299c-5b41-b3a2-f34899a363b1
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = User
+
+	column Quarter
+		dataType: string
+		lineageTag: a823b0a4-88e1-541c-aeed-be30e57eab1c
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = User
+
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ec9e1610-24ec-5095-a7a0-6692582947e1
+		summarizeBy: none
+		sourceColumn: Month Number
+
+		annotation SummarizationSetBy = User
+
+	column 'Month Name'
+		dataType: string
+		lineageTag: 1f48f430-cdab-528a-9f45-340ae1798fd6
+		summarizeBy: none
+		sourceColumn: Month Name
+		sortByColumn: 'Month Number'
+
+		annotation SummarizationSetBy = User
+
+	/// First day of the month.
+	column Month
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 91006dbf-f7ac-5c44-94cc-1ef1d3b6b045
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Weekday Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fd34cdd4-c378-5a24-829c-1cf0b0db6781
+		summarizeBy: none
+		sourceColumn: Weekday Number
+
+		annotation SummarizationSetBy = User
+
+	column Weekday
+		dataType: string
+		lineageTag: c78cbac2-892a-537b-b9f4-dc1a5c6f7088
+		summarizeBy: none
+		sourceColumn: Weekday
+		sortByColumn: 'Weekday Number'
+
+		annotation SummarizationSetBy = User
+
+	/// True from the first to the last order date.
+	column 'Has Data'
+		dataType: boolean
+		isHidden
+		lineageTag: ad88254d-08d5-57f1-9069-9e34ac801fe9
+		summarizeBy: none
+		sourceColumn: Has Data
+
+		annotation SummarizationSetBy = User
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataFolder, [RelativePath = "calendar.csv"]), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Changed Types" = Table.TransformColumnTypes(#"Promoted Headers", {
+				        {"date", type date},
+				        {"year", Int64.Type},
+				        {"quarter", type text},
+				        {"month_number", Int64.Type},
+				        {"month", type text},
+				        {"month_start", type date},
+				        {"weekday_number", Int64.Type},
+				        {"weekday", type text},
+				        {"has_data", type logical}
+				    }, "en-US"),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Types", {
+				        {"date", "Date"},
+				        {"year", "Year"},
+				        {"quarter", "Quarter"},
+				        {"month_number", "Month Number"},
+				        {"month", "Month Name"},
+				        {"month_start", "Month"},
+				        {"weekday_number", "Weekday Number"},
+				        {"weekday", "Weekday"},
+				        {"has_data", "Has Data"}
+				    })
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table

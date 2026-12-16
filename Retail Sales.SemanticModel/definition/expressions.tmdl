@@ -1,0 +1,5 @@
+/// Folder with the data files. Change it to a local web address to work offline.
+expression DataFolder = "https://raw.githubusercontent.com/3xdani/retail-sales-power-bi/main/data/" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 7076d468-f3e3-534e-9248-facb33044ac6
+
+	annotation PBI_ResultType = Text

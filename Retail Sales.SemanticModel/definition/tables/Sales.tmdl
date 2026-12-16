@@ -1,0 +1,321 @@
+/// One row per invoice line, sales and returns.
+table Sales
+	lineageTag: 11c74b76-9f6d-5068-ad22-bb91ccf64fce
+
+	/// Sales minus returns, in pounds.
+	measure 'Net Revenue' = SUM(Sales[Amount])
+		formatString: \£#,0;-\£#,0;\£#,0
+		displayFolder: 1 Revenue
+		lineageTag: a8f98064-a83f-5471-96fc-f0c870e3b8a4
+
+	/// Value of all sales lines before returns.
+	measure 'Gross Revenue' = CALCULATE([Net Revenue], KEEPFILTERS(Sales[Is Return] = FALSE()))
+		formatString: \£#,0;-\£#,0;\£#,0
+		displayFolder: 1 Revenue
+		lineageTag: b80511b1-9469-594e-a812-3909ea09fea2
+
+	/// Value of returned goods, shown as a positive number.
+	measure 'Returned Value' = -CALCULATE([Net Revenue], KEEPFILTERS(Sales[Is Return] = TRUE()))
+		formatString: \£#,0;-\£#,0;\£#,0
+		displayFolder: 1 Revenue
+		lineageTag: 1448c331-82db-5865-b1e9-20db863d7e30
+
+	/// Returned value as a share of gross revenue.
+	measure 'Return Rate' = DIVIDE([Returned Value], [Gross Revenue])
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1 Revenue
+		lineageTag: 200d2dcd-799d-509b-87e3-24bbabb1b210
+
+	/// Net revenue from customers outside the United Kingdom.
+	measure 'Net Revenue Outside UK' = CALCULATE([Net Revenue], KEEPFILTERS(Country[Market] <> "United Kingdom"))
+		formatString: \£#,0;-\£#,0;\£#,0
+		displayFolder: 1 Revenue
+		lineageTag: cbb29c36-651c-5845-934f-fc38d5df1bce
+
+	/// Net revenue on the same days one year earlier. Blank when the earlier period is not fully covered by the data.
+	measure 'Net Revenue LY' =
+			VAR FirstDayWithData =
+			    CALCULATE(MIN('Date'[Date]), REMOVEFILTERS('Date'), 'Date'[Has Data] = TRUE())
+			VAR FirstDaySelected =
+			    CALCULATE(MIN('Date'[Date]), KEEPFILTERS('Date'[Has Data] = TRUE()))
+			VAR SameDaysLastYear =
+			    CALCULATETABLE(SAMEPERIODLASTYEAR('Date'[Date]), KEEPFILTERS('Date'[Has Data] = TRUE()))
+			RETURN
+			    IF(
+			        FirstDaySelected >= EDATE(FirstDayWithData, 12),
+			        CALCULATE([Net Revenue], SameDaysLastYear)
+			    )
+		formatString: \£#,0;-\£#,0;\£#,0
+		displayFolder: 1 Revenue
+		lineageTag: ffd7108f-b1e9-59dd-a338-4b4a0b1bbf85
+
+	/// Change in net revenue against the same days one year earlier.
+	measure 'Revenue YoY %' =
+			VAR LastYear = [Net Revenue LY]
+			RETURN
+			    IF(NOT ISBLANK(LastYear), DIVIDE([Net Revenue] - LastYear, LastYear))
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 1 Revenue
+		lineageTag: 361b431a-38fc-52d7-91df-e1a44c4fd985
+
+	/// Number of sales invoices.
+	measure Orders = CALCULATE(DISTINCTCOUNT(Sales[Invoice]), KEEPFILTERS(Sales[Is Return] = FALSE()))
+		formatString: #,0
+		displayFolder: 2 Orders and products
+		lineageTag: 0bc5b195-9720-530c-9861-64e5bad37bd1
+
+	/// Gross revenue per sales invoice.
+	measure 'Average Order Value' = DIVIDE([Gross Revenue], [Orders])
+		formatString: \£#,0;-\£#,0;\£#,0
+		displayFolder: 2 Orders and products
+		lineageTag: 7468ef6c-dc6c-54e9-adfb-d77a5c876085
+
+	/// Units on sales lines.
+	measure 'Units Sold' = CALCULATE(SUM(Sales[Quantity]), KEEPFILTERS(Sales[Is Return] = FALSE()))
+		formatString: #,0
+		displayFolder: 2 Orders and products
+		lineageTag: 0bf93ff2-8073-5f9b-8906-483410a1bb57
+
+	/// Number of different products with at least one sale.
+	measure 'Products Sold' = CALCULATE(DISTINCTCOUNT(Sales[Product Code]), KEEPFILTERS(Sales[Is Return] = FALSE()))
+		formatString: #,0
+		displayFolder: 2 Orders and products
+		lineageTag: 3c39f127-6afe-5191-a4d1-ab8fc98dfce7
+
+	/// Customers with an ID and at least one sales invoice. Guest orders have ID 0.
+	measure Customers =
+			CALCULATE(
+			    DISTINCTCOUNT(Sales[Customer ID]),
+			    KEEPFILTERS(Sales[Customer ID] <> 0),
+			    KEEPFILTERS(Sales[Is Return] = FALSE())
+			)
+		formatString: #,0
+		displayFolder: 3 Customers
+		lineageTag: a5ef642f-d3df-5422-b2bd-9cbcb6f10632
+
+	/// Customers whose first order falls in the selected period.
+	measure 'New Customers' = CALCULATE([Customers], KEEPFILTERS(Sales[Is First Order] = TRUE()))
+		formatString: #,0
+		displayFolder: 3 Customers
+		lineageTag: 73398958-327c-54fa-ade3-66372efa28d5
+
+	/// Active customers who placed their first order before the selected period.
+	measure 'Returning Customers' = [Customers] - [New Customers]
+		formatString: #,0
+		displayFolder: 3 Customers
+		lineageTag: 0a0ab383-17d9-5a1c-9738-efc3a6bf75c8
+
+	/// Net revenue from customers with an ID, divided by the number of customers.
+	measure 'Revenue per Customer' = DIVIDE(CALCULATE([Net Revenue], KEEPFILTERS(Sales[Customer ID] <> 0)), [Customers])
+		formatString: \£#,0;-\£#,0;\£#,0
+		displayFolder: 3 Customers
+		lineageTag: 9168be6b-bdb3-53cd-ad87-0f660f1924b8
+
+	/// Share of customers with more than one order.
+	measure 'Repeat Purchase Rate' =
+			VAR OrdersPerCustomer =
+			    ADDCOLUMNS(
+			        CALCULATETABLE(
+			            VALUES(Sales[Customer ID]),
+			            KEEPFILTERS(Sales[Customer ID] <> 0),
+			            KEEPFILTERS(Sales[Is Return] = FALSE())
+			        ),
+			        "@Orders", [Orders]
+			    )
+			RETURN
+			    DIVIDE(COUNTROWS(FILTER(OrdersPerCustomer, [@Orders] > 1)), COUNTROWS(OrdersPerCustomer))
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3 Customers
+		lineageTag: a2da6174-c5f6-5ac4-ba0d-5e935d38138e
+
+	/// Share of net revenue that comes from the largest 10% of customers.
+	measure 'Top 10% Customers Share' =
+			VAR RevenuePerCustomer =
+			    ADDCOLUMNS(
+			        CALCULATETABLE(VALUES(Sales[Customer ID]), KEEPFILTERS(Sales[Customer ID] <> 0)),
+			        "@Revenue", [Net Revenue]
+			    )
+			VAR TopCount = ROUNDUP(COUNTROWS(RevenuePerCustomer) * 0.1, 0)
+			RETURN
+			    DIVIDE(
+			        SUMX(TOPN(TopCount, RevenuePerCustomer, [@Revenue], DESC), [@Revenue]),
+			        SUMX(RevenuePerCustomer, [@Revenue])
+			    )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3 Customers
+		lineageTag: ce675482-a67b-505c-949f-6d226527f92b
+
+	/// Share of net revenue without a customer ID.
+	measure 'Guest Revenue Share' = DIVIDE(CALCULATE([Net Revenue], KEEPFILTERS(Sales[Customer ID] = 0)), [Net Revenue])
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3 Customers
+		lineageTag: 75d49109-5225-55f3-9c64-75107d254992
+
+	/// Number of customers in the cohort, whatever quarter is shown.
+	measure 'Cohort Customers' = CALCULATE([New Customers], REMOVEFILTERS('Date'), REMOVEFILTERS(Sales[Quarters Since First]))
+		formatString: #,0
+		displayFolder: 4 Cohorts
+		lineageTag: 5f064db3-3476-5f85-b0a9-04db74a0cfb7
+
+	/// Share of the cohort that ordered again this many quarters after the first order.
+	measure 'Retention Rate' = DIVIDE([Customers], [Cohort Customers])
+		formatString: 0%
+		displayFolder: 4 Cohorts
+		lineageTag: 48d87114-629a-5a58-9f3d-b493032e800c
+
+	column 'Order Date'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: bbdf4e14-dbcb-5ce3-bbed-87ad1342f539
+		summarizeBy: none
+		sourceColumn: Order Date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Hour of the day, 0 to 23.
+	column 'Order Hour'
+		dataType: int64
+		formatString: 0
+		lineageTag: 0bdd6e0d-54e6-5548-878c-a07c8786c17c
+		summarizeBy: none
+		sourceColumn: Order Hour
+
+		annotation SummarizationSetBy = User
+
+	column Invoice
+		dataType: string
+		isHidden
+		lineageTag: cbfce577-1ef2-5300-9974-8ea72279de58
+		summarizeBy: none
+		sourceColumn: Invoice
+
+		annotation SummarizationSetBy = User
+
+	column 'Product Code'
+		dataType: string
+		isHidden
+		lineageTag: ec769ba6-c048-5202-9cd2-f960a3dc05cd
+		summarizeBy: none
+		sourceColumn: Product Code
+
+		annotation SummarizationSetBy = User
+
+	column 'Customer ID'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4643d4f0-2a00-5bc1-9eae-03435d9727d3
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+		annotation SummarizationSetBy = User
+
+	column Country
+		dataType: string
+		isHidden
+		lineageTag: 2a084f5e-e5bc-5212-9a71-5f1ed1f1deef
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = User
+
+	column Quantity
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 05620077-f0ce-55b7-9b19-b74215222366
+		summarizeBy: none
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = User
+
+	column 'Unit Price'
+		dataType: double
+		isHidden
+		formatString: \£#,0.00
+		lineageTag: 78b84ee9-40f1-5dae-8e70-386e21cd8b67
+		summarizeBy: none
+		sourceColumn: Unit Price
+
+		annotation SummarizationSetBy = User
+
+	column 'Is Return'
+		dataType: boolean
+		isHidden
+		lineageTag: 676c84f6-cfbd-50c3-bdd1-bb4ac6401063
+		summarizeBy: none
+		sourceColumn: Is Return
+
+		annotation SummarizationSetBy = User
+
+	column 'Is First Order'
+		dataType: boolean
+		isHidden
+		lineageTag: 7deac76f-0eb5-5cc1-ade2-2c02f22dfee3
+		summarizeBy: none
+		sourceColumn: Is First Order
+
+		annotation SummarizationSetBy = User
+
+	/// Quarters between the first order of the customer and this order.
+	column 'Quarters Since First'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8e525e4b-f588-5375-b29b-ff7db250ec54
+		summarizeBy: none
+		sourceColumn: Quarters Since First
+
+		annotation SummarizationSetBy = User
+
+	/// Quantity times unit price. Negative for returns.
+	column Amount
+		dataType: double
+		isHidden
+		formatString: \£#,0.00
+		lineageTag: 031fc379-03a7-5930-bad8-5a91c8a01bf5
+		summarizeBy: none
+		sourceColumn: Amount
+
+		annotation SummarizationSetBy = User
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Binary.Decompress(Web.Contents(DataFolder, [RelativePath = "sales.csv.gz"]), Compression.GZip), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Blanks to Null" = Table.ReplaceValue(#"Promoted Headers", "", null, Replacer.ReplaceValue, {"quarters_since_first"}),
+				    #"Changed Types" = Table.TransformColumnTypes(#"Blanks to Null", {
+				        {"order_date", type date},
+				        {"order_hour", Int64.Type},
+				        {"invoice", type text},
+				        {"product_code", type text},
+				        {"customer_id", Int64.Type},
+				        {"country", type text},
+				        {"quantity", Int64.Type},
+				        {"unit_price", type number},
+				        {"is_return", type logical},
+				        {"is_first_order", type logical},
+				        {"quarters_since_first", Int64.Type}
+				    }, "en-US"),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Types", {
+				        {"order_date", "Order Date"},
+				        {"order_hour", "Order Hour"},
+				        {"invoice", "Invoice"},
+				        {"product_code", "Product Code"},
+				        {"customer_id", "Customer ID"},
+				        {"country", "Country"},
+				        {"quantity", "Quantity"},
+				        {"unit_price", "Unit Price"},
+				        {"is_return", "Is Return"},
+				        {"is_first_order", "Is First Order"},
+				        {"quarters_since_first", "Quarters Since First"}
+				    }),
+				    #"Added Amount" = Table.AddColumn(#"Renamed Columns", "Amount", each [Quantity] * [Unit Price], type number)
+				in
+				    #"Added Amount"
+
+	annotation PBI_ResultType = Table

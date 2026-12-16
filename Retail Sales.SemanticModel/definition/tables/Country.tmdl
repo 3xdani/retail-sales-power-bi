@@ -1,0 +1,39 @@
+/// One row per country.
+table Country
+	lineageTag: 70e5750d-9732-55e9-9447-0e1fd9a6d422
+
+	column Country
+		dataType: string
+		isKey
+		lineageTag: fc0fa450-aa0e-5491-b0c7-28d43f0bf2bf
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = User
+
+	column Market
+		dataType: string
+		lineageTag: 8a888dc5-18e8-594e-8748-cbc4496722af
+		summarizeBy: none
+		sourceColumn: Market
+
+		annotation SummarizationSetBy = User
+
+	partition Country = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataFolder, [RelativePath = "countries.csv"]), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Changed Types" = Table.TransformColumnTypes(#"Promoted Headers", {
+				        {"country", type text},
+				        {"market", type text}
+				    }, "en-US"),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Types", {
+				        {"country", "Country"},
+				        {"market", "Market"}
+				    })
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,113 @@
+/// One row per customer. ID 0 collects the orders without a customer ID.
+table Customer
+	lineageTag: bdd75e12-e798-56b3-ab10-6af4c34eec0a
+
+	column 'Customer ID'
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: bac30d0b-7062-5918-8eac-7c29007c65ab
+		summarizeBy: none
+		sourceColumn: Customer ID
+
+		annotation SummarizationSetBy = User
+
+	column Customer
+		dataType: string
+		lineageTag: 2e68cccf-1529-5431-8419-5fcb6427efb6
+		summarizeBy: none
+		sourceColumn: Customer
+
+		annotation SummarizationSetBy = User
+
+	column 'First Order Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 94a6e97c-c158-50df-89e4-9327e90b79bf
+		summarizeBy: none
+		sourceColumn: First Order Date
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Quarter of the first order.
+	column Cohort
+		dataType: string
+		lineageTag: 54a704b7-9eb9-5c15-9985-dea4eca908a8
+		summarizeBy: none
+		sourceColumn: Cohort
+
+		annotation SummarizationSetBy = User
+
+	/// 1 to 5, where 5 is the most recent fifth of customers.
+	column 'Recency Score'
+		dataType: int64
+		formatString: 0
+		lineageTag: 383e2daa-067f-5725-a4a0-ee0bc4b8bd25
+		summarizeBy: none
+		sourceColumn: Recency Score
+
+		annotation SummarizationSetBy = User
+
+	/// 1 to 5, where 5 is the fifth with the most orders.
+	column 'Frequency Score'
+		dataType: int64
+		formatString: 0
+		lineageTag: ef5c174d-3c37-572b-9677-c33e5e9b31e3
+		summarizeBy: none
+		sourceColumn: Frequency Score
+
+		annotation SummarizationSetBy = User
+
+	/// Customer group from the recency and frequency scores.
+	column Segment
+		dataType: string
+		lineageTag: d019a75a-ea3a-55bc-9922-3ec51b3683e0
+		summarizeBy: none
+		sourceColumn: Segment
+		sortByColumn: 'Segment Order'
+
+		annotation SummarizationSetBy = User
+
+	column 'Segment Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e4ea7a62-e5a7-58c2-87b9-87bb5f77c264
+		summarizeBy: none
+		sourceColumn: Segment Order
+
+		annotation SummarizationSetBy = User
+
+	partition Customer = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents(DataFolder, [RelativePath = "customers.csv"]), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    #"Blanks to Null" = Table.ReplaceValue(#"Promoted Headers", "", null, Replacer.ReplaceValue, {"first_order_date", "cohort", "recency_score", "frequency_score"}),
+				    #"Changed Types" = Table.TransformColumnTypes(#"Blanks to Null", {
+				        {"customer_id", Int64.Type},
+				        {"customer", type text},
+				        {"first_order_date", type date},
+				        {"cohort", type text},
+				        {"recency_score", Int64.Type},
+				        {"frequency_score", Int64.Type},
+				        {"segment", type text},
+				        {"segment_order", Int64.Type}
+				    }, "en-US"),
+				    #"Renamed Columns" = Table.RenameColumns(#"Changed Types", {
+				        {"customer_id", "Customer ID"},
+				        {"customer", "Customer"},
+				        {"first_order_date", "First Order Date"},
+				        {"cohort", "Cohort"},
+				        {"recency_score", "Recency Score"},
+				        {"frequency_score", "Frequency Score"},
+				        {"segment", "Segment"},
+				        {"segment_order", "Segment Order"}
+				    })
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_ResultType = Table
