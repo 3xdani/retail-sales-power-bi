@@ -3,10 +3,10 @@
   "name": "250864b5ac00e4976438",
   "position": {
     "x": 24,
-    "y": 420,
+    "y": 426,
     "z": 6000,
-    "height": 276,
-    "width": 1232,
+    "height": 286,
+    "width": 616,
     "tabOrder": 6000
   },
   "visual": {
@@ -72,6 +72,26 @@
       }
     },
     "objects": {
+      "columnHeaders": [
+        {
+          "properties": {
+            "columnAdjustment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'growToFit'"
+                }
+              }
+            },
+            "alignment": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Center'"
+                }
+              }
+            }
+          }
+        }
+      ],
       "values": [
         {
           "properties": {
@@ -79,6 +99,28 @@
               "expr": {
                 "Literal": {
                   "Value": "10D"
+                }
+              }
+            },
+            "backColorPrimary": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "backColorSecondary": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
                 }
               }
             }
@@ -191,7 +233,7 @@
             "rowPadding": {
               "expr": {
                 "Literal": {
-                  "Value": "1D"
+                  "Value": "2D"
                 }
               }
             }
@@ -213,7 +255,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Share of each cohort that ordered again, by number of quarters after the first order'"
+                  "Value": "'Share of each cohort that ordered again, by quarters after the first order'"
                 }
               }
             }
@@ -226,7 +268,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Share of each cohort that ordered again, by number of quarters after the first order'"
+                  "Value": "'Share of each cohort that ordered again, by quarters after the first order'"
                 }
               }
             }

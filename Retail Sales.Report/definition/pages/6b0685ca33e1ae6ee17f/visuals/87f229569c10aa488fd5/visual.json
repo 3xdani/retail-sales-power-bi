@@ -3,9 +3,9 @@
   "name": "87f229569c10aa488fd5",
   "position": {
     "x": 24,
-    "y": 80,
+    "y": 78,
     "z": 3000,
-    "height": 88,
+    "height": 80,
     "width": 1232,
     "tabOrder": 3000
   },
@@ -166,10 +166,38 @@
                   "Value": "'Segoe UI Semibold'"
                 }
               }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
             }
           },
           "selector": {
             "id": "default"
+          }
+        },
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1000000D"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "2L"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Sales.Net Revenue"
           }
         }
       ],

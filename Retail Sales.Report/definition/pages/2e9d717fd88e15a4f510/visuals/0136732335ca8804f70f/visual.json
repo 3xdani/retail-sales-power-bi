@@ -3,9 +3,9 @@
   "name": "0136732335ca8804f70f",
   "position": {
     "x": 24,
-    "y": 80,
+    "y": 78,
     "z": 3000,
-    "height": 88,
+    "height": 80,
     "width": 1232,
     "tabOrder": 3000
   },
@@ -151,6 +151,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'Segoe UI Semibold'"
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
                 }
               }
             }

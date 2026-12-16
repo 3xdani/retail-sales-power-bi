@@ -110,7 +110,7 @@ WITH named AS (
 )
 SELECT
     product_code,
-    name AS product,
+    array_to_string([upper(w[1]) || w[2:] FOR w IN string_split(lower(name), ' ')], ' ') AS product,
     CASE
         WHEN regexp_matches(name, 'CHRISTMAS|XMAS|ADVENT|SANTA|REINDEER|SNOW|NOEL|RUDOLPH|EASTER') THEN 'Seasonal'
         WHEN regexp_matches(name, '\b(BAGS?|PURSE|LUGGAGE|BACKPACK|RUCKSACK|SHOPPER|HANDBAG)\b|LUNCH BAG') THEN 'Bags'

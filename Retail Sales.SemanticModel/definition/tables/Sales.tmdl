@@ -135,10 +135,10 @@ table Sales
 			        CALCULATETABLE(VALUES(Sales[Customer ID]), KEEPFILTERS(Sales[Customer ID] <> 0)),
 			        "@Revenue", [Net Revenue]
 			    )
-			VAR TopCount = ROUNDUP(COUNTROWS(RevenuePerCustomer) * 0.1, 0)
+			VAR CustomersInTopTenth = ROUNDUP(COUNTROWS(RevenuePerCustomer) * 0.1, 0)
 			RETURN
 			    DIVIDE(
-			        SUMX(TOPN(TopCount, RevenuePerCustomer, [@Revenue], DESC), [@Revenue]),
+			        SUMX(TOPN(CustomersInTopTenth, RevenuePerCustomer, [@Revenue], DESC), [@Revenue]),
 			        SUMX(RevenuePerCustomer, [@Revenue])
 			    )
 		formatString: 0.0%;-0.0%;0.0%
@@ -150,6 +150,18 @@ table Sales
 		formatString: 0.0%;-0.0%;0.0%
 		displayFolder: 3 Customers
 		lineageTag: 75d49109-5225-55f3-9c64-75107d254992
+
+	/// Customers as a share of all customers in the visual.
+	measure 'Share of Customers' = DIVIDE([Customers], CALCULATE([Customers], ALLSELECTED(Customer)))
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3 Customers
+		lineageTag: cf6e0122-a125-5731-ad88-4d150e9569b1
+
+	/// Net revenue as a share of the revenue from all customers in the visual.
+	measure 'Share of Revenue' = DIVIDE([Net Revenue], CALCULATE([Net Revenue], ALLSELECTED(Customer)))
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3 Customers
+		lineageTag: 934732b4-559a-566c-9bc6-d4f8f017d4f4
 
 	/// Number of customers in the cohort, whatever quarter is shown.
 	measure 'Cohort Customers' = CALCULATE([New Customers], REMOVEFILTERS('Date'), REMOVEFILTERS(Sales[Quarters Since First]))

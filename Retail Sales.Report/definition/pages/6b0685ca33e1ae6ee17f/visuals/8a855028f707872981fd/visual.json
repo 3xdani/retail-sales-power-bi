@@ -3,9 +3,9 @@
   "name": "8a855028f707872981fd",
   "position": {
     "x": 24,
-    "y": 180,
+    "y": 166,
     "z": 4000,
-    "height": 255,
+    "height": 236,
     "width": 740,
     "tabOrder": 4000
   },
@@ -172,6 +172,13 @@
                   "Value": "false"
                 }
               }
+            },
+            "start": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
             }
           }
         }
@@ -221,7 +228,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Net revenue by month against last year'"
+                  "Value": "'Net revenue by month against last year (December: 1 to 9)'"
                 }
               }
             }
@@ -234,7 +241,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Net revenue by month against last year'"
+                  "Value": "'Net revenue by month against last year (December: 1 to 9)'"
                 }
               }
             }

@@ -13,10 +13,10 @@ Figures for 2011 cover 1 January to 9 December and are compared with the same da
 | Are we growing? | Net revenue in 2011 is £8.97M, 2.2% above last year. January to April are lower, then May (+20.6%) and September (+20.2%) bring the growth. |
 | Which categories drive it? | Kitchen and dining is the largest (£2.37M, +8.1%). Bags grow fastest (+21.1%), while garden and flowers fall by 20.9%. |
 | Where are the customers? | 84% of 2011 revenue comes from the UK. The Netherlands, Ireland, Germany and France lead outside it. |
-| How concentrated is revenue? | The top 10% of customers bring 63% of the revenue with a customer ID. |
+| How concentrated is revenue? | The top 10% of customers bring 63% of the revenue with a customer ID. The Champions segment is 25% of customers and 71% of that revenue. |
 | Do customers come back? | 72% order more than once. Of the customers who started in the first quarter of 2010, about half order again in each of the next three quarters. |
 | Whom should we contact? | 814 customers are "at risk": regular buyers in the past, quiet recently, with £1.5M of revenue over the two years. |
-| What is returned? | 2.0% of gross revenue. Candles and lighting has the highest rate over the whole period (3.2%), bags and stationery the lowest (1.0%). |
+| What is returned? | 2.0% of gross revenue in 2011. Kitchen and dining has the highest rate (2.9%), paper and stationery the lowest (0.8%). |
 
 ## Pages
 
@@ -56,7 +56,7 @@ RETURN
     )
 ```
 
-`Retention Rate` divides the customers active in a quarter by the size of their cohort. There are 20 measures in
+`Retention Rate` divides the customers active in a quarter by the size of their cohort. There are 22 measures in
 four display folders, each with a description that appears as a tooltip in Power BI.
 
 ## Data preparation
